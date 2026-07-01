@@ -8,6 +8,7 @@ import {
   Wallet,
   GraduationCap,
   Zap,
+  ArrowRight,
 } from 'lucide-react';
 
 const ROLE_ICONS: Record<UserRole, typeof Shield> = {
@@ -18,7 +19,7 @@ const ROLE_ICONS: Record<UserRole, typeof Shield> = {
 };
 
 interface RoleQuickAccessProps {
-  variant?: 'compact' | 'full';
+  variant?: 'compact' | 'full' | 'auth';
   showTitle?: boolean;
 }
 
@@ -31,16 +32,24 @@ export default function RoleQuickAccess({ variant = 'compact', showTitle = true 
     navigate(getRoleDashboardPath(role));
   };
 
-  if (variant === 'full') {
+  if (variant === 'auth' || variant === 'full') {
     return (
       <div className="w-full">
         {showTitle && (
-          <div className="flex items-center gap-2 mb-4">
-            <Zap className="w-4 h-4 text-amber-500" />
-            <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">Quick Access — All Roles</h3>
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2">
+              <span className="flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 shadow-md">
+                <Zap className="w-4 h-4 text-white" />
+              </span>
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">Quick Access</h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">One-click demo login</p>
+              </div>
+            </div>
           </div>
         )}
-        <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3">
+
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
           {ROLE_ACCOUNTS.map((account) => {
             const Icon = ROLE_ICONS[account.role];
             const isActive = user?.role === account.role;
@@ -49,35 +58,31 @@ export default function RoleQuickAccess({ variant = 'compact', showTitle = true 
                 key={account.role}
                 type="button"
                 onClick={() => handleSwitch(account.role)}
-                className={`group relative text-left p-4 rounded-2xl border-2 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 active:scale-[0.98] ${
+                className={`group relative flex flex-col items-start text-left p-3.5 sm:p-4 rounded-2xl border transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] ${
                   isActive
-                    ? `${account.lightBg} border-current ${account.lightText} shadow-lg ring-2 ${account.ring}`
-                    : 'premium-card border-slate-200/80 dark:border-slate-600/80 hover:border-red-200 dark:hover:border-red-500/40'
+                    ? `${account.lightBg} border-transparent ring-2 ${account.ring} shadow-lg`
+                    : 'bg-slate-50/80 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-600/60 hover:border-red-200 dark:hover:border-red-500/40 hover:shadow-lg hover:shadow-red-500/5'
                 }`}
               >
-                <div className="flex items-start gap-3">
-                  <div className={`p-2.5 rounded-xl ${account.color} shadow-sm`}>
+                <div className="flex items-center gap-2.5 w-full">
+                  <div className={`p-2 rounded-xl ${account.color} shadow-md shrink-0`}>
                     <Icon className="w-4 h-4 text-white" />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm text-gray-900 dark:text-slate-100 truncate">{account.label}</p>
-                    <p className="text-xs text-gray-500 dark:text-slate-300 mt-0.5 line-clamp-2">{account.description}</p>
-                    <div className="mt-2 space-y-0.5">
-                      <p className="text-[10px] text-gray-400 font-mono truncate">{account.email}</p>
-                      <p className="text-[10px] text-gray-400 font-mono">pw: {account.password}</p>
-                    </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 truncate">
+                      {account.label}
+                    </p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate mt-0.5">
+                      {account.email}
+                    </p>
                   </div>
+                  <ArrowRight className="w-4 h-4 text-slate-300 dark:text-slate-500 group-hover:text-red-500 dark:group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0" />
                 </div>
                 {isActive && (
-                  <span className="absolute top-2 right-2 text-[10px] font-bold uppercase tracking-wide bg-white/80 dark:bg-slate-700/80 px-2 py-0.5 rounded-full">
+                  <span className="absolute top-2 right-2 text-[9px] font-bold uppercase tracking-wide bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded-md shadow-sm">
                     Active
                   </span>
                 )}
-                <span className={`mt-3 block text-center text-xs font-medium py-1.5 rounded-lg transition-colors ${
-                  isActive ? `${account.color} text-white` : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300 group-hover:bg-gray-200 dark:group-hover:bg-slate-600'
-                }`}>
-                  {isActive ? 'Current Dashboard' : `Open ${account.label}`}
-                </span>
               </button>
             );
           })}
